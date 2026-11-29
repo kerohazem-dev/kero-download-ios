@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kero Download</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0b1530;color:#fff;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}
+h1{margin:0 0 4px;font-size:26px;background:linear-gradient(90deg,#ff9a3c,#c0394f);-webkit-background-clip:text;color:transparent}
+p.s{margin:0 0 16px;color:#9fb0d6;font-size:14px}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3a66;background:#121e3f;color:#fff;font-size:16px;direction:ltr}
+button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#ff9a3c,#c0394f);color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+button.g,a.g{background:#1c2b57}
+.card{background:#121e3f;border-radius:14px;padding:12px;margin-top:12px;word-break:break-all}
+.card small{color:#9fb0d6;direction:ltr;display:block;margin-bottom:6px}
+.tip{background:#2a2410;border:1px solid #6b5a1a;border-radius:12px;padding:10px;margin-top:14px;font-size:13px;line-height:1.6;color:#ffe08a}
+#msg{margin-top:12px;color:#ffb4b4}
+footer{margin-top:24px;text-align:center;color:#6f80aa;font-size:12px}
+</style></head><body>
+<h1>Kero Download</h1>
+<p class="s">الصق رابط صفحة أو ملف فيديو/صوت</p>
+<input id="u" type="url" inputmode="url" placeholder="https://..." autocapitalize="off" autocorrect="off">
+<button id="go">بحث عن ملفات للتحميل</button>
+<div id="msg"></div>
+<div id="out"></div>
+<div class="tip" id="tip">افتح الموقع من Safari مباشرة (مش من الأيقونة على الشاشة الرئيسية)، لأن آيفون بيمنع التحميل داخل التطبيقات المضافة للشاشة. بعد الضغط على تحميل، الملف بيتحفظ في تطبيق الملفات (Files) ← Downloads.</div>
+<footer>creat by KeRo Hazem</footer>
+<script>
+const $=id=>document.getElementById(id);
+const standalone = navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
+if(standalone) $('tip').textContent='⚠️ أنت فاتح من أيقونة الشاشة الرئيسية. التحميل هنا بيفشل على آيفون. افتح نفس الرابط من Safari مباشرة، أو استخدم زر "مشاركة" لكل ملف.';
+const q=new URLSearchParams(location.search).get('url')||new URLSearchParams(location.search).get('text');
+if(q){$('u').value=q;setTimeout(go,100)}
+$('go').onclick=go;
+async function go(){
+  const v=$('u').value.trim(); if(!v)return;
+  $('msg').textContent='جاري البحث...'; $('out').innerHTML='';
+  try{
+    const r=await fetch('/api/extract?url='+encodeURIComponent(v)); const d=await r.json();
+    if(d.error){$('msg').textContent=d.error;return}
+    $('msg').textContent=d.note||'';
+    const t=d.title||'kero-download';
+    d.items.forEach((it,i)=>{
+      const c=document.createElement('div');c.className='card';
+      const sm=document.createElement('small');sm.textContent=(it.kind==='audio'?'🎵 ':'🎬 ')+it.label+' '+it.url.slice(0,70);c.appendChild(sm);
+      if(it.hls){const p=document.createElement('div');p.textContent='بث HLS (m3u8): مش ممكن حفظه كملف واحد من الويب.';c.appendChild(p)}
+      else{
+        const a=document.createElement('a');a.className='b';a.textContent='تحميل إلى الملفات';
+        a.href='/api/dl?url='+encodeURIComponent(it.url)+'&name='+encodeURIComponent(t);c.appendChild(a);
+        if(navigator.share){const b=document.createElement('button');b.className='g';b.textContent='مشاركة / حفظ (لحد 300MB تقريبا)';
+          b.onclick=async()=>{b.textContent='جاري التجهيز...';try{
+            const rr=await fetch('/api/dl?inline=1&url='+encodeURIComponent(it.url));const bl=await rr.blob();
+            const ext=(bl.type.split('/')[1]||'mp4').split(';')[0];
+            const f=new File([bl],'kero-download.'+ext,{type:bl.type});
+            await navigator.share({files:[f]});b.textContent='تم';}catch(e){b.textContent='فشل: '+e.message}};
+          c.appendChild(b)}
+      }
+      $('out').appendChild(c);
+    });
+  }catch(e){$('msg').textContent='خطأ: '+e.message}
+}
+</script></body></html>
