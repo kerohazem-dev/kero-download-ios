@@ -15,6 +15,10 @@ button.g,a.g{background:#1c2b57}
 .card small{color:#9fb0d6;direction:ltr;display:block;margin-bottom:6px}
 .tip{background:#2a2410;border:1px solid #6b5a1a;border-radius:12px;padding:10px;margin-top:14px;font-size:13px;line-height:1.6;color:#ffe08a}
 #msg{margin-top:12px;color:#ffb4b4}
+h2{font-size:17px;margin:22px 0 4px;color:#ffcf9a}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row b{font-size:15px}
+.badge{font-size:11px;background:#c0394f;border-radius:8px;padding:2px 8px;white-space:nowrap}
 footer{margin-top:24px;text-align:center;color:#6f80aa;font-size:12px}
 </style></head><body>
 <h1>Kero Download</h1>
@@ -32,6 +36,25 @@ if(standalone) $('tip').textContent='⚠️ أنت فاتح من أيقونة ا
 const q=new URLSearchParams(location.search).get('url')||new URLSearchParams(location.search).get('text');
 if(q){$('u').value=q;setTimeout(go,100)}
 $('go').onclick=go;
+function card(it,t){
+  const c=document.createElement('div');c.className='card';
+  const row=document.createElement('div');row.className='row';
+  const b=document.createElement('b');b.textContent=it.label;row.appendChild(b);
+  if(it.best){const g=document.createElement('span');g.className='badge';g.textContent='الأعلى جودة';row.appendChild(g)}
+  c.appendChild(row);
+  const sm=document.createElement('small');sm.textContent=it.url.slice(0,70);c.appendChild(sm);
+  if(it.hls){const p=document.createElement('div');p.textContent='بث HLS (m3u8): مش ممكن حفظه كملف واحد من الويب.';c.appendChild(p);return c}
+  const a=document.createElement('a');a.className='b';a.textContent=it.kind==='audio'?'تحميل الصوت فقط':'تحميل الفيديو (بالصوت)';
+  a.href='/api/dl?url='+encodeURIComponent(it.url)+'&name='+encodeURIComponent(t)+'&kind='+it.kind;c.appendChild(a);
+  if(navigator.share){const s=document.createElement('button');s.className='g';s.textContent='مشاركة / حفظ (لحد 300MB تقريبا)';
+    s.onclick=async()=>{s.textContent='جاري التجهيز...';try{
+      const rr=await fetch('/api/dl?inline=1&url='+encodeURIComponent(it.url));const bl=await rr.blob();
+      const ext=(bl.type.split('/')[1]||'mp4').split(';')[0];
+      const f=new File([bl],'kero-download.'+ext,{type:bl.type});
+      await navigator.share({files:[f]});s.textContent='تم';}catch(e){s.textContent='فشل: '+e.message}};
+    c.appendChild(s)}
+  return c;
+}
 async function go(){
   const v=$('u').value.trim(); if(!v)return;
   $('msg').textContent='جاري البحث...'; $('out').innerHTML='';
@@ -40,22 +63,12 @@ async function go(){
     if(d.error){$('msg').textContent=d.error;return}
     $('msg').textContent=d.note||'';
     const t=d.title||'kero-download';
-    d.items.forEach((it,i)=>{
-      const c=document.createElement('div');c.className='card';
-      const sm=document.createElement('small');sm.textContent=(it.kind==='audio'?'🎵 ':'🎬 ')+it.label+' '+it.url.slice(0,70);c.appendChild(sm);
-      if(it.hls){const p=document.createElement('div');p.textContent='بث HLS (m3u8): مش ممكن حفظه كملف واحد من الويب.';c.appendChild(p)}
-      else{
-        const a=document.createElement('a');a.className='b';a.textContent='تحميل إلى الملفات';
-        a.href='/api/dl?url='+encodeURIComponent(it.url)+'&name='+encodeURIComponent(t);c.appendChild(a);
-        if(navigator.share){const b=document.createElement('button');b.className='g';b.textContent='مشاركة / حفظ (لحد 300MB تقريبا)';
-          b.onclick=async()=>{b.textContent='جاري التجهيز...';try{
-            const rr=await fetch('/api/dl?inline=1&url='+encodeURIComponent(it.url));const bl=await rr.blob();
-            const ext=(bl.type.split('/')[1]||'mp4').split(';')[0];
-            const f=new File([bl],'kero-download.'+ext,{type:bl.type});
-            await navigator.share({files:[f]});b.textContent='تم';}catch(e){b.textContent='فشل: '+e.message}};
-          c.appendChild(b)}
-      }
-      $('out').appendChild(c);
+    const groups=[['video','🎬 فيديو (بالصوت): اختار الجودة'],['audio','🎵 صوت فقط']];
+    groups.forEach(([k,h])=>{
+      const list=d.items.filter(i=>i.kind===k);
+      if(!list.length)return;
+      const H=document.createElement('h2');H.textContent=h;$('out').appendChild(H);
+      list.forEach(it=>$('out').appendChild(card(it,t)));
     });
   }catch(e){$('msg').textContent='خطأ: '+e.message}
 }

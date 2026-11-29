@@ -1,1 +1,1 @@
-{ "name": "kero-download-ios", "version": "1.0.0", "private": true, "engines": { "node": "20.x" } }
+{ "name": "kero-download-ios", "version": "2.0.0", "private": true, "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" }, "devDependencies": { "wrangler": "^4" } }
