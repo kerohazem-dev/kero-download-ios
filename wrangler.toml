@@ -1,3 +1,26 @@
 name = "kero-download"
 main = "src/worker.js"
 compatibility_date = "2024-11-01"
+preview_urls = false
+
+# Rate limits (Workers Rate Limiting binding). Counters are per Cloudflare location.
+[[ratelimits]]
+name = "RL_EXTRACT"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[ratelimits]]
+name = "RL_DL"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 400
+  period = 60
+
+[[ratelimits]]
+name = "RL_HLS"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 40
+  period = 60

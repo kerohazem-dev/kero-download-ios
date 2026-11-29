@@ -2,74 +2,281 @@
 <html lang="ar" dir="rtl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kero Download">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png">
 <title>Kero Download</title>
 <style>
-:root{color-scheme:dark}
-body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0b1530;color:#fff;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}
-h1{margin:0 0 4px;font-size:26px;background:linear-gradient(90deg,#ff9a3c,#c0394f);-webkit-background-clip:text;color:transparent}
-p.s{margin:0 0 16px;color:#9fb0d6;font-size:14px}
-input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3a66;background:#121e3f;color:#fff;font-size:16px;direction:ltr}
-button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#ff9a3c,#c0394f);color:#fff;font-size:16px;font-weight:600;text-decoration:none}
-button.g,a.g{background:#1c2b57}
-.card{background:#121e3f;border-radius:14px;padding:12px;margin-top:12px;word-break:break-all}
-.card small{color:#9fb0d6;direction:ltr;display:block;margin-bottom:6px}
-.tip{background:#2a2410;border:1px solid #6b5a1a;border-radius:12px;padding:10px;margin-top:14px;font-size:13px;line-height:1.6;color:#ffe08a}
-#msg{margin-top:12px;color:#ffb4b4}
-h2{font-size:17px;margin:22px 0 4px;color:#ffcf9a}
+:root{color-scheme:dark;--bg:#080f24;--bg2:#0d1733;--card:#111d3d;--card2:#16254b;--line:#25365f;--tx:#f4f7ff;--mut:#97a7cf;--a1:#ff9a3c;--a2:#c0394f;--ok:#aef0c7;--warn:#ffe08a;--err:#ffb4b4;--r:18px}
+*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",sans-serif;color:var(--tx);background:radial-gradient(900px 420px at 85% -80px,#2a1a3f 0,transparent 70%),radial-gradient(700px 380px at 0% 0,#14305e 0,transparent 65%),var(--bg);min-height:100vh;padding:0 18px 28px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom));line-height:1.6}
+.wrap{max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
+header svg{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 14px #c0394f55)}
+header h1{margin:0;font-size:24px;line-height:1.15;letter-spacing:.2px;font-weight:800}
+header h1 span{background:linear-gradient(90deg,var(--a1),#ff6a5c 55%,var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.panel{background:linear-gradient(180deg,#14224a,#101b3a);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 14px 40px #00000050}
+.inrow{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:15px 14px;border-radius:14px;border:1px solid var(--line);background:#0a1330;color:var(--tx);font-size:16px;direction:ltr;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--a1);box-shadow:0 0 0 3px #ff9a3c30}
+input::placeholder{color:#5d6e99}
+button,a.b{display:block;width:100%;text-align:center;margin-top:10px;padding:15px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--a1),#f0654f 55%,var(--a2));color:#fff;font-size:16px;font-weight:700;text-decoration:none;font-family:inherit;box-shadow:0 8px 20px #c0394f40;transition:transform .08s,opacity .15s}
+button:active,a.b:active{transform:scale(.98)}
+button.g,a.g{background:var(--card2);box-shadow:none;border:1px solid var(--line);color:#dbe5ff;font-weight:600}
+button.sm{display:inline-block;width:auto;margin:8px 0 0 6px;padding:10px 15px;font-size:14px;border-radius:12px}
+.inrow button{width:auto;margin:0;padding:0 18px;white-space:nowrap;border-radius:14px}
+button:disabled{opacity:.5}
+.chip{display:none;margin-top:10px;font-size:13px;color:var(--mut);padding:0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px;word-break:break-all;box-shadow:0 6px 18px #0000003a}
+.card small{color:#6f80aa;direction:ltr;display:block;margin:2px 0 6px;text-align:left;font-size:12px}
+.tip{background:#1f1b12;border:1px solid #5a4a18;border-radius:var(--r);padding:12px 14px;margin-top:18px;font-size:13px;line-height:1.7;color:var(--warn)}
+.st{margin-top:12px;border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.7;display:none}
+.st.ok{display:block;background:#0f2a1d;border:1px solid #1f6b3e;color:var(--ok)}
+.st.warn{display:block;background:#241f10;border:1px solid #6b5a1a;color:var(--warn)}
+.st.err{display:block;background:#2d121a;border:1px solid #7a2a38;color:var(--err)}
+.st.info{display:block;background:var(--card);border:1px solid var(--line);color:#cfd9f2}
+h2{font-size:15px;margin:26px 4px 2px;color:#ffcf9a;font-weight:700;letter-spacing:.2px}
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.row b{font-size:15px}
-.badge{font-size:11px;background:#c0394f;border-radius:8px;padding:2px 8px;white-space:nowrap}
-footer{margin-top:24px;text-align:center;color:#6f80aa;font-size:12px}
+.row b{font-size:16px}
+.badge{font-size:11px;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:999px;padding:3px 10px;white-space:nowrap;font-weight:700}
+.badge.y{background:#5a4a18;color:#ffe9a8}
+.thumb{width:100%;max-height:190px;object-fit:cover;border-radius:var(--r);margin-top:12px;display:none;border:1px solid var(--line)}
+.bar{height:6px;border-radius:3px;background:#1c2b57;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .2s}
+.job .state{font-size:13px;color:var(--mut);margin-top:4px}
+.hist{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 4px;border-bottom:1px solid #1a2850;font-size:14px}
+.hist span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;cursor:pointer}
+.hist em{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
+.links{margin-top:20px;text-align:center;font-size:14px}
+.links a{display:inline-block;color:#ffcf9a;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px}
+#player{display:none;position:fixed;inset:0;background:#000d;z-index:9;padding:16px;backdrop-filter:blur(6px)}
+#player video{width:100%;max-height:70vh;background:#000;border-radius:var(--r)}
+footer{margin-top:28px;text-align:center;color:#5f709b;font-size:12px}
+footer b{color:#8fa0cc;font-weight:600}
+#off{display:none;background:#2d121a;color:var(--err);padding:9px;border-radius:12px;font-size:13px;margin-bottom:10px;text-align:center}
 </style></head><body>
-<h1>Kero Download</h1>
-<p class="s">الصق رابط صفحة أو ملف فيديو/صوت</p>
-<input id="u" type="url" inputmode="url" placeholder="https://..." autocapitalize="off" autocorrect="off">
-<button id="go">بحث عن ملفات للتحميل</button>
-<div id="msg"></div>
+<div id="off">مفيش إنترنت: التحميل والبحث مش هيشتغلوا</div>
+<div class="wrap">
+<header><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa63f"/><stop offset="1" stop-color="#b8344f"/></linearGradient></defs><rect x="8" y="8" width="84" height="84" rx="24" fill="url(#lg)"/><rect x="8" y="8" width="84" height="42" rx="24" fill="#fff" opacity=".12"/><rect x="41" y="24" width="18" height="30" rx="3" fill="#fff"/><polygon points="26,50 74,50 50,74" fill="#fff"/><rect x="28" y="77" width="44" height="5" rx="2.5" fill="#fff"/></svg><div><h1><span>Kero</span> Download</h1><p>الصق رابط صفحة أو ملف فيديو/صوت</p></div></header>
+<div class="panel">
+<div class="inrow">
+  <input id="u" type="url" inputmode="url" placeholder="https://..." autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button id="paste" class="g" type="button">لصق</button>
+</div>
+<div class="chip" id="chip"></div>
+<button id="go" type="button">بحث عن ملفات للتحميل</button>
+</div>
+<div id="st" class="st"></div>
+<img id="thumb" class="thumb" alt="" referrerpolicy="no-referrer">
 <div id="out"></div>
-<div class="tip" id="tip">افتح الموقع من Safari مباشرة (مش من الأيقونة على الشاشة الرئيسية)، لأن آيفون بيمنع التحميل داخل التطبيقات المضافة للشاشة. بعد الضغط على تحميل، الملف بيتحفظ في تطبيق الملفات (Files) ← Downloads.</div>
+<div class="tip" id="tip">لو الملف ما بدأش يتحمّل: اضغط مطوّلاً على زر "تحميل" واختار Download Linked File، أو استخدم زر "حفظ عبر المشاركة" ثم Save to Files. الملفات بتتحفظ في تطبيق الملفات (Files) ← Downloads.</div>
+<div id="jobsBox" style="display:none"><h2>قائمة التحميلات</h2><div id="jobs"></div></div>
+<div id="histBox" style="display:none"><h2>آخر الروابط</h2><div id="hist"></div><button id="clr" class="g sm" type="button">مسح السجل</button></div>
+<div class="links"><a href="/shortcuts">اختصارات iOS ليوتيوب / تيك توك / انستجرام / فيسبوك</a></div>
 <footer>creat by KeRo Hazem</footer>
+</div>
+<div id="player"><video id="pv" controls playsinline></video><button id="pc" type="button" class="g">إغلاق</button></div>
 <script>
 const $=id=>document.getElementById(id);
-const standalone = navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
-if(standalone) $('tip').textContent='⚠️ أنت فاتح من أيقونة الشاشة الرئيسية. التحميل هنا بيفشل على آيفون. افتح نفس الرابط من Safari مباشرة، أو استخدم زر "مشاركة" لكل ملف.';
-const q=new URLSearchParams(location.search).get('url')||new URLSearchParams(location.search).get('text');
-if(q){$('u').value=q;setTimeout(go,100)}
-$('go').onclick=go;
-function card(it,t){
+const MAXSHARE=150*1048576, MAXHLS=150*1048576;
+const SOCIAL=/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|fb\.com)$/;
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+function setOff(){$('off').style.display=navigator.onLine?'none':'block'}
+addEventListener('online',setOff);addEventListener('offline',setOff);setOff();
+if(standalone)$('tip').textContent='أنت فاتح التطبيق من أيقونة الشاشة الرئيسية. استخدم زر "حفظ عبر المشاركة" (بيفتح قائمة آيفون ← Save to Files) لأنه الأكثر ثباتا هنا. زر "تحميل" العادي ممكن ما يشتغلش في الوضع ده، وساعتها افتح الرابط من Safari.';
+
+/* ---------- status box ---------- */
+function status(kind,text,hint){const s=$('st');s.className='st '+kind;s.textContent=text||'';if(hint){const d=document.createElement('div');d.textContent=hint;d.style.marginTop='6px';d.style.opacity='.9';s.appendChild(d)}if(!text)s.className='st'}
+const KIND={direct:'ok',hls:'ok',dash:'warn',no_media:'warn',blocked_site:'warn',needs_shortcut:'warn',upstream_blocked:'warn',drm:'err'};
+
+/* ---------- domain chip ---------- */
+function detect(v){
+  let u;try{u=new URL(v)}catch(e){return ''}
+  if(u.protocol!=='https:'&&!(u.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname)))return 'لازم الرابط يبدأ بـ https://';
+  if(SOCIAL.test(u.hostname.toLowerCase()))return 'منصة بتحجب السيرفرات ← هتحتاج اختصار iOS (مش هيشتغل البحث العادي)';
+  if(/\.m3u8(\?|$)/i.test(u.pathname+u.search))return 'بث HLS ← هنعرض الجودات';
+  if(/\.mpd(\?|$)/i.test(u.pathname))return 'ملف DASH ← هنعرض معلومات الجودة';
+  if(/\.(mp4|m4v|mov|webm|mp3|m4a|aac|ogg|wav|flac)(\?|$)/i.test(u.pathname))return 'ملف مباشر ← تنزيل مباشر';
+  return 'صفحة ويب ← هنفحصها ونطلع الملفات';
+}
+$('u').addEventListener('input',()=>{const t=detect($('u').value.trim());$('chip').textContent=t;$('chip').style.display=t?'block':'none'});
+$('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('u').value=t.trim();$('u').dispatchEvent(new Event('input'))}}catch(e){status('info','آيفون منع اللصق التلقائي. اضغط مطوّلاً داخل الخانة واختار Paste.')}};
+
+/* ---------- history (IndexedDB) ---------- */
+let dbp;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('kero',1);r.onupgradeneeded=()=>r.result.createObjectStore('h',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function hAll(){try{const d=await db();return await new Promise(res=>{const q=d.transaction('h').objectStore('h').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return[]}}
+async function hPut(o){try{const d=await db();return await new Promise(res=>{const t=d.transaction('h','readwrite');const q=t.objectStore('h').put(o);q.onsuccess=()=>res(q.result);q.onerror=()=>res(0)})}catch(e){return 0}}
+async function hClear(){try{const d=await db();d.transaction('h','readwrite').objectStore('h').clear()}catch(e){}}
+async function hTrim(){const a=await hAll();if(a.length>50){a.sort((x,y)=>x.time-y.time);try{const d=await db();const t=d.transaction('h','readwrite');a.slice(0,a.length-50).forEach(o=>t.objectStore('h').delete(o.id))}catch(e){}}}
+const STTXT={sent:'اتفتح التحميل',queued:'في الانتظار',extracting:'جاري الفحص',ready:'جاهز',downloading:'جاري التحميل',done:'تم',failed:'فشل',cancelled:'اتلغى'};
+async function renderHist(){
+  const a=(await hAll()).sort((x,y)=>y.time-x.time).slice(0,20);
+  $('histBox').style.display=a.length?'block':'none';
+  const box=$('hist');box.textContent='';
+  a.forEach(o=>{const r=document.createElement('div');r.className='hist';
+    const s=document.createElement('span');s.textContent=o.title||o.url;s.title=o.url;s.onclick=()=>{$('u').value=o.url;$('u').dispatchEvent(new Event('input'));scrollTo(0,0)};
+    const e=document.createElement('em');e.textContent=(STTXT[o.status]||o.status||'')+' · '+new Date(o.time).toLocaleDateString('ar-EG');
+    r.append(s,e);box.appendChild(r)});
+}
+$('clr').onclick=async()=>{await hClear();renderHist()};
+let curRec=null;
+async function remember(url,title,thumb,quality,state){
+  const o={url,title:(title||'').slice(0,120),thumb:(thumb||'').slice(0,300),quality:quality||'',time:Date.now(),status:state};
+  if(curRec&&curRec.url===url&&!quality){o.id=curRec.id}
+  const id=await hPut(o);if(id)o.id=id;curRec=o;hTrim();renderHist();return o;
+}
+
+/* ---------- jobs queue ---------- */
+const jobs=[];let running=false;
+function addJob(j){j.n=jobs.length+1;j.state='queued';j.pct=0;j.ctl=new AbortController();jobs.push(j);renderJobs();pump()}
+async function pump(){if(running)return;const j=jobs.find(x=>x.state==='queued');if(!j)return;running=true;
+  try{j.state='downloading';renderJobs();await (j.hls?runHls(j):runFile(j));if(j.state==='downloading'){j.state='done';j.msg=(j.hls&&j.msg?j.msg+' · ':'')+'اضغط "حفظ"'}}
+  catch(e){if(j.ctl.signal.aborted||e.name==='AbortError'){j.state='cancelled';j.msg=''}else{j.state='failed';j.msg=e.message||'فشل غير معروف'}}
+  j.parts=j.parts; renderJobs(); running=false; pump()}
+function fileName(j){return (j.title||'kero-download').replace(/\.(m3u8|mpd|mp4|m4v|mov|webm|mp3|m4a|aac|ogg|wav|flac|ts)$/i,'').replace(/[\\/:*?"<>|]/g,'').slice(0,60).trim()||'kero-download'}
+function dlUrl(url,name,kind,inline){return '/api/dl?'+(inline?'inline=1&':'')+'url='+encodeURIComponent(url)+'&name='+encodeURIComponent(name)+'&kind='+kind}
+async function fetchStream(url,opts,j,onbytes){
+  const r=await fetch(url,{signal:j.ctl.signal});
+  if(!r.ok){let t='';try{t=await r.text()}catch(e){}throw new Error(t.slice(0,160)||('خطأ '+r.status))}
+  const total=+r.headers.get('content-length')||0;
+  if(!r.body||!r.body.getReader){const b=await r.blob();onbytes(b.size,total);return {blob:b,type:r.headers.get('content-type')||''}}
+  const rd=r.body.getReader();const ch=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onbytes(got,total);if(got>MAXSHARE*3)throw new Error('الملف أكبر من المسموح')}
+  return {blob:new Blob(ch,{type:r.headers.get('content-type')||''}),type:r.headers.get('content-type')||''};
+}
+async function runFile(j){
+  if(j.size&&j.size>MAXSHARE)throw new Error('الملف أكبر من 150MB، استخدم زر "تحميل" العادي بدل المشاركة');
+  const res=await fetchStream(dlUrl(j.url,fileName(j),j.kind,true),null,j,(g,t)=>{j.pct=t?g/t:0;j.msg=(g/1048576).toFixed(1)+' MB'+(t?' / '+(t/1048576).toFixed(1)+' MB':'');renderJobs(true)});
+  const ext=((res.type.split(';')[0].split('/')[1])||'mp4').replace('mpeg','mp3').replace('quicktime','mov').replace('x-m4a','m4a');
+  j.blob=res.blob;j.ext=j.kind==='audio'&&ext==='mp4'?'m4a':ext;j.mime=j.kind==='audio'&&res.type==='video/mp4'?'audio/mp4':(res.type||'application/octet-stream');j.pct=1;
+}
+async function jget(u,j){const r=await fetch(u,{signal:j.ctl.signal});return r.json()}
+async function runHls(j){
+  const plan=await jget('/api/hls?url='+encodeURIComponent(j.url),j);
+  if(plan.error)throw new Error(plan.error);
+  if(plan.type==='master')throw new Error('ده ملف رئيسي. اختار جودة معينة من القائمة');
+  if(plan.live)throw new Error('ده بث مباشر، مينفعش يتحفظ');
+  if(plan.encrypted||plan.drm)throw new Error('البث مشفّر ومينفعش تحميله');
+  if(plan.byterange)throw new Error('نوع تقسيم (byte-range) غير مدعوم');
+  if(plan.tooBig)throw new Error('الفيديو طويل جدا (أكتر من 3000 مقطع)');
+  if(!plan.count)throw new Error('مفيش مقاطع في البث');
+  if(j.bandwidth&&plan.duration&&j.bandwidth*plan.duration/8>MAXHLS)throw new Error('الحجم المتوقع (~'+Math.round(j.bandwidth*plan.duration/8/1048576)+' MB) أكبر من الحد 150MB لتحميل المتصفح');
+  const list=(plan.map?[plan.map]:[]).concat(plan.segments);
+  const parts=new Array(list.length);let next=0,done=0,bytes=0;
+  async function worker(){
+    while(next<list.length){const i=next++;let err;
+      for(let a=0;a<3;a++){
+        try{const r=await fetch(dlUrl(list[i],'seg','video',true),{signal:j.ctl.signal});if(!r.ok)throw new Error('مقطع '+(i+1)+': '+r.status);const b=await r.blob();parts[i]=b;bytes+=b.size;err=null;break}
+        catch(e){err=e;if(j.ctl.signal.aborted)throw e;await new Promise(z=>setTimeout(z,600*(a+1)))}}
+      if(err)throw err;
+      done++;j.pct=done/list.length;j.msg=done+' / '+list.length+' مقطع · '+(bytes/1048576).toFixed(1)+' MB';renderJobs(true);
+      if(bytes>MAXHLS)throw new Error('تخطّى الحد 150MB');
+    }}
+  await Promise.all([worker(),worker(),worker()]);
+  j.fmp4=plan.fmp4;
+  j.blob=new Blob(parts,{type:plan.fmp4?'video/mp4':'video/mp2t'});j.ext=plan.fmp4?'mp4':'ts';j.mime=plan.fmp4?(j.kind==='audio'?'audio/mp4':'video/mp4'):'video/mp2t';
+  if(j.kind==='audio'&&plan.fmp4)j.ext='m4a';
+  j.msg='جاهز ('+(j.blob.size/1048576).toFixed(1)+' MB)'+(plan.fmp4?' · MP4 مجزّأ، ممكن بعض المشغلات ما تفتحوش':' · صيغة .ts: بتتفتح في VLC/Infuse، ومش دايما في تطبيق الصور');
+}
+async function saveJob(j){
+  const f=new File([j.blob],fileName(j)+'.'+j.ext,{type:j.mime});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});j.msg='تمت المشاركة';renderJobs();return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const url=URL.createObjectURL(f);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  j.msg='اتبعت للتحميل. لو معرضش، جرّب زر التحميل العادي';renderJobs();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function renderJobs(soft){
+  $('jobsBox').style.display=jobs.length?'block':'none';
+  const box=$('jobs');
+  if(soft){jobs.forEach(j=>{const e=document.getElementById('job'+j.n);if(e){e.querySelector('.bar i').style.width=Math.round(j.pct*100)+'%';e.querySelector('.state').textContent=STTXT[j.state]+(j.msg?' · '+j.msg:'')}});return}
+  box.textContent='';
+  jobs.slice().reverse().forEach(j=>{
+    const c=document.createElement('div');c.className='card job';c.id='job'+j.n;
+    const r=document.createElement('div');r.className='row';const b=document.createElement('b');b.textContent=(j.title||'ملف')+' · '+(j.label||'');r.appendChild(b);c.appendChild(r);
+    const st=document.createElement('div');st.className='state';st.textContent=STTXT[j.state]+(j.msg?' · '+j.msg:'');c.appendChild(st);
+    const bar=document.createElement('div');bar.className='bar';const i=document.createElement('i');i.style.width=Math.round(j.pct*100)+'%';bar.appendChild(i);c.appendChild(bar);
+    const mk=(t,fn,g)=>{const x=document.createElement('button');x.type='button';x.className='sm'+(g?' g':'');x.textContent=t;x.onclick=fn;c.appendChild(x)};
+    if(j.state==='queued'||j.state==='downloading')mk('إلغاء',()=>{j.ctl.abort();if(j.state==='queued'){j.state='cancelled';renderJobs()}},true);
+    if(j.state==='done'&&j.blob)mk('حفظ',()=>saveJob(j));
+    if(j.state==='failed'||j.state==='cancelled')mk('إعادة المحاولة',()=>{j.ctl=new AbortController();j.state='queued';j.pct=0;j.msg='';renderJobs();pump()});
+    mk('نسخ الرابط',()=>copy(j.url),true);
+    box.appendChild(c)});
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);status('info','تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',t)}}
+
+/* ---------- results ---------- */
+function card(it,t,thumb){
   const c=document.createElement('div');c.className='card';
   const row=document.createElement('div');row.className='row';
   const b=document.createElement('b');b.textContent=it.label;row.appendChild(b);
-  if(it.best){const g=document.createElement('span');g.className='badge';g.textContent='الأعلى جودة';row.appendChild(g)}
+  const bd=(txt,y)=>{const g=document.createElement('span');g.className='badge'+(y?' y':'');g.textContent=txt;row.appendChild(g)};
+  if(it.best)bd('الأعلى جودة');
+  if(it.kind==='video'&&it.hasAudio===false)bd('بدون صوت',true);
+  if(it.live)bd('بث مباشر',true);
+  if(it.encrypted||it.drm)bd('مشفّر',true);
   c.appendChild(row);
   const sm=document.createElement('small');sm.textContent=it.url.slice(0,70);c.appendChild(sm);
-  if(it.hls){const p=document.createElement('div');p.textContent='بث HLS (m3u8): مش ممكن حفظه كملف واحد من الويب.';c.appendChild(p);return c}
-  const a=document.createElement('a');a.className='b';a.textContent=it.kind==='audio'?'تحميل الصوت فقط':'تحميل الفيديو (بالصوت)';
-  a.href='/api/dl?url='+encodeURIComponent(it.url)+'&name='+encodeURIComponent(t)+'&kind='+it.kind;c.appendChild(a);
-  if(navigator.share){const s=document.createElement('button');s.className='g';s.textContent='مشاركة / حفظ (لحد 300MB تقريبا)';
-    s.onclick=async()=>{s.textContent='جاري التجهيز...';try{
-      const rr=await fetch('/api/dl?inline=1&url='+encodeURIComponent(it.url));const bl=await rr.blob();
-      const ext=(bl.type.split('/')[1]||'mp4').split(';')[0];
-      const f=new File([bl],'kero-download.'+ext,{type:bl.type});
-      await navigator.share({files:[f]});s.textContent='تم';}catch(e){s.textContent='فشل: '+e.message}};
-    c.appendChild(s)}
+  const mk=(txt,fn,g)=>{const x=document.createElement('button');x.type='button';x.className='sm'+(g?' g':'');x.textContent=txt;x.onclick=fn;c.appendChild(x)};
+  const note=(txt)=>{const p=document.createElement('div');p.textContent=txt;p.style.fontSize='13px';p.style.color='#ffe08a';p.style.marginTop='6px';c.appendChild(p)};
+  const rec=()=>remember($('u').value.trim(),t,thumb,it.label,'sent');
+  if(it.dash&&it.segmented){note('ملف DASH مقسّم: ده عرض معلومات بس، التحميل مش متاح هنا.');return c}
+  if(it.hls){
+    if(it.live){note('بث مباشر: مش ممكن حفظه كملف.');}
+    else if(it.encrypted||it.drm){note('البث مشفّر ومش هيتحمّل.');}
+    else{
+      mk('تحميل (.ts)',()=>{rec();addJob({url:it.url,kind:it.kind,title:t,label:it.label,hls:true,bandwidth:it.bandwidth});scrollTo(0,document.body.scrollHeight)});
+      note('الحفظ بيجمع مقاطع البث في ملف واحد داخل المتصفح (لحد 150MB). الصيغة .ts مش MP4.');
+    }
+    if(it.kind==='video'&&!it.live&&!it.encrypted){mk('تشغيل في Safari',()=>{$('pv').src=it.url;$('player').style.display='block';$('pv').play().catch(()=>{})},true)}
+    mk('نسخ الرابط',()=>copy(it.url),true);
+    return c;
+  }
+  const a=document.createElement('a');a.className='b';a.textContent=it.kind==='audio'?'تحميل الصوت فقط':'تحميل'+(it.hasAudio===false?' (فيديو بدون صوت)':' (فيديو بالصوت)');
+  a.href=dlUrl(it.url,t,it.kind,false);a.addEventListener('click',()=>{rec()});c.appendChild(a);
+  mk('حفظ عبر المشاركة (لحد 150MB)',()=>{if(it.size&&it.size>MAXSHARE){status('warn','الملف أكبر من 150MB، استخدم زر "تحميل" العادي.');return}rec();addJob({url:it.url,kind:it.kind,title:t,label:it.label,size:it.size})},true);
+  mk('نسخ الرابط',()=>copy(it.url),true);
   return c;
 }
+let busy=false;
 async function go(){
-  const v=$('u').value.trim(); if(!v)return;
-  $('msg').textContent='جاري البحث...'; $('out').innerHTML='';
+  const v=$('u').value.trim();if(!v||busy)return;
+  const d0=detect(v);if(/^لازم/.test(d0)){status('err',d0);return}
+  busy=true;$('go').disabled=true;status('info','جاري الفحص...');$('out').innerHTML='';$('thumb').style.display='none';
   try{
-    const r=await fetch('/api/extract?url='+encodeURIComponent(v)); const d=await r.json();
-    if(d.error){$('msg').textContent=d.error;return}
-    $('msg').textContent=d.note||'';
+    const r=await fetch('/api/extract?url='+encodeURIComponent(v));
+    if(r.status===429){status('warn','طلبات كتير في وقت قصير. استنى دقيقة وحاول تاني.');return}
+    const d=await r.json();
+    const s=d.status||{code:'',text:d.error||d.note||''};
+    if(d.error){status('err',d.error,s.hint);return}
+    status(KIND[s.code]||(d.items&&d.items.length?'ok':'warn'),s.text,s.hint);
     const t=d.title||'kero-download';
-    const groups=[['video','🎬 فيديو (بالصوت): اختار الجودة'],['audio','🎵 صوت فقط']];
+    if(d.thumbnail&&/^https:/.test(d.thumbnail)){$('thumb').src=d.thumbnail;$('thumb').onload=()=>{$('thumb').style.display='block'}}
+    curRec=null;await remember(v,t,d.thumbnail,'',d.items&&d.items.length?'ready':'failed');
+    const groups=[['video','🎬 فيديو: اختار الجودة'],['audio','🎵 صوت فقط']];
     groups.forEach(([k,h])=>{
-      const list=d.items.filter(i=>i.kind===k);
-      if(!list.length)return;
+      const list=(d.items||[]).filter(i=>i.kind===k);if(!list.length)return;
       const H=document.createElement('h2');H.textContent=h;$('out').appendChild(H);
-      list.forEach(it=>$('out').appendChild(card(it,t)));
+      list.forEach(it=>$('out').appendChild(card(it,t,d.thumbnail)));
     });
-  }catch(e){$('msg').textContent='خطأ: '+e.message}
+  }catch(e){status('err',navigator.onLine?'حصل خطأ في الاتصال بالسيرفر: '+e.message:'مفيش إنترنت')}
+  finally{busy=false;$('go').disabled=false}
 }
+$('go').onclick=go;
+$('u').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+$('pc').onclick=()=>{$('pv').pause();$('pv').removeAttribute('src');$('pv').load();$('player').style.display='none'};
+renderHist();
+const qs=new URLSearchParams(location.search);
+const q=qs.get('url')||qs.get('text');
+if(q){const m=q.match(/https?:\/\/[^\s]+/);if(m){$('u').value=m[0];$('u').dispatchEvent(new Event('input'));setTimeout(go,100)}else{$('u').value=q}}
 </script></body></html>
