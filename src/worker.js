@@ -8,6 +8,7 @@ import ICON180 from './icon-180.bin';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const MEDIA = /\.(mp4|m4v|mov|webm|m3u8|mpd|mp3|m4a|aac|ogg|wav|flac)(\?|#|$)/i;
 const SOCIAL = /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|fb\.com)$/;
+const COBALT_HOSTS = /(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|fb\.com|x\.com|twitter\.com|reddit\.com|redd\.it|pinterest\.com|pin\.it|snapchat\.com|soundcloud\.com|twitch\.tv|vimeo\.com|dailymotion\.com|bsky\.app|streamable\.com|loom\.com|tumblr\.com|vk\.com|ok\.ru|bilibili\.com|rutube\.ru|xiaohongshu\.com)$/;
 const MAX_HTML = 1200000;      // bytes of HTML we scan (Workers Free has a 10 ms CPU budget)
 const MAX_PLAYLIST = 2000000;  // bytes of m3u8 / mpd we parse
 const MAX_SEGMENTS = 3000;
@@ -379,9 +380,50 @@ async function buildResult(parsed, env, opts) {
   } else status = ST.none;
   return { items: all, status };
 }
+/** Self-hosted cobalt (key stays in the COBALT_KEY Worker secret, never sent to the browser). Returns a result object or null to fall back. */
+async function cobaltCall(env, pageUrl, mode) {
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(String(env.COBALT_URL).replace(/\/+$/, '') + '/', {
+      method: 'POST', redirect: 'manual', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Api-Key ' + env.COBALT_KEY },
+      body: JSON.stringify({ url: pageUrl, videoQuality: '1080', downloadMode: mode, filenameStyle: 'basic', youtubeVideoCodec: 'h264' }),
+    });
+    const d = await r.json().catch(() => null);
+    return d && typeof d === 'object' ? d : null;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
+async function cobaltExtract(url, env) {
+  if (!env.COBALT_KEY || !env.COBALT_URL) return null;
+  const [v, a] = await Promise.all([cobaltCall(env, url.href, 'auto'), cobaltCall(env, url.href, 'audio')]);
+  const items = [];
+  let title = '';
+  const add = (d, kind) => {
+    if (!d) return;
+    if (d.status === 'tunnel' || d.status === 'redirect') {
+      if (!/^https:\/\//.test(d.url || '')) return;
+      title = title || String(d.filename || '').replace(/\.[a-z0-9]{2,4}$/i, '');
+      const isAudio = kind === 'audio' || /\.(mp3|m4a|opus|ogg|wav)$/i.test(d.filename || '');
+      items.push({ url: d.url, kind: isAudio ? 'audio' : 'video', label: isAudio ? 'صوت' : 'أعلى جودة متاحة', hasAudio: true, ok: true, via: 'cobalt' });
+    } else if (d.status === 'picker' && Array.isArray(d.picker)) {
+      d.picker.slice(0, 10).forEach((p, i) => {
+        if (p && /^https:\/\//.test(p.url || '')) items.push({ url: p.url, kind: p.type === 'video' ? 'video' : 'video', label: 'ملف ' + (i + 1), hasAudio: true, ok: true, via: 'cobalt' });
+      });
+    }
+  };
+  add(v, 'video');
+  if (!(v && v.status === 'picker')) add(a, 'audio');
+  if (!items.length) return null;
+  return { title: title || url.hostname, items, status: { code: 'ok', text: 'جاهز للتحميل (عبر سيرفر Kero)' } };
+}
 async function extract(target, env) {
   try {
     const url = checkUrl(target, env);
+    if (COBALT_HOSTS.test(url.hostname.toLowerCase())) {
+      const cb = await cobaltExtract(url, env);
+      if (cb) return json(cb);
+    }
     if (SOCIAL.test(url.hostname.toLowerCase())) {
       return json({
         title: url.hostname, items: [],

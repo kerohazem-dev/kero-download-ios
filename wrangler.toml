@@ -24,3 +24,7 @@ namespace_id = "1003"
   [ratelimits.simple]
   limit = 40
   period = 60
+
+[vars]
+COBALT_URL = "https://kero-cobalt-production.up.railway.app"
+# COBALT_KEY is a Worker secret (wrangler secret put COBALT_KEY), never committed.
