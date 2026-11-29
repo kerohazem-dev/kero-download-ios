@@ -1,1 +1,7 @@
-{ "functions": { "api/*.js": { "maxDuration": 300 } } }
+{
+  "functions": { "api/**/*.js": { "maxDuration": 300 } },
+  "rewrites": [
+    { "source": "/api/extract", "destination": "/api/api/api/api/extract" },
+    { "source": "/api/dl", "destination": "/api/api/api/api/dl" }
+  ]
+}
